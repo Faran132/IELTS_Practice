@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IELTS Practice — Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#F4F6FB;
+    --surface:#FFFFFF;
+    --ink:#151B2B;
+    --ink-soft:#5B6478;
+    --ink-faint:#8B93A6;
+    --primary:#2F5FD9;
+    --primary-dark:#1E3FA3;
+    --primary-tint:#EAF0FE;
+    --green:#0E9F6E;
+    --green-tint:#E6F7F1;
+    --amber:#C9820A;
+    --red:#D64545;
+    --border:#E5E8F0;
+    --shadow:0 1px 2px rgba(20,24,40,.04), 0 8px 24px rgba(20,24,40,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Inter',sans-serif; -webkit-font-smoothing:antialiased;
+    display:flex; min-height:100vh;
+  }
+  button{font-family:inherit;}
+  .mono{font-family:'JetBrains Mono',monospace;}
+
+  /* ---------- SIDEBAR ---------- */
+  aside.sidebar{
+    width:250px; background:var(--surface); border-right:1px solid var(--border);
+    display:flex; flex-direction:column; padding:20px 16px; flex-shrink:0;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; padding:6px 8px 22px; }
+  .brand-mark{
+    width:32px; height:32px; border-radius:9px;
+    background:linear-gradient(135deg,var(--primary),#7C3AED);
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-weight:800; font-size:14px;
+  }
+  .brand-name{font-weight:700; font-size:15.5px;}
+  .brand-name span{color:var(--primary);}
+
+  nav.side-nav{display:flex; flex-direction:column; gap:2px;}
+  nav.side-nav button{
+    display:flex; align-items:center; gap:11px; text-align:left;
+    background:none; border:none; padding:10px 12px; border-radius:9px;
+    font-size:14px; font-weight:500; color:var(--ink-soft); cursor:pointer;
+  }
+  nav.side-nav button .ic{width:18px; text-align:center; font-size:15px;}
+  nav.side-nav button:hover{background:var(--bg);}
+  nav.side-nav button.active{background:var(--primary-tint); color:var(--primary-dark); font-weight:600;}
+
+  .sidebar-footer{ margin-top:auto; padding-top:16px; }
+  .plan-box{
+    background:var(--bg); border:1px solid var(--border); border-radius:12px;
+    padding:12px 14px; font-size:12.5px; margin-bottom:14px;
+  }
+  .plan-box .dot{width:7px; height:7px; border-radius:50%; background:var(--green); display:inline-block; margin-right:6px;}
+  .plan-box .label{font-weight:600;}
+  .plan-box .sub{color:var(--ink-faint); margin-top:4px; font-size:11.5px;}
+  .user-row{display:flex; align-items:center; gap:10px; padding:6px 4px;}
+  .user-avatar{
+    width:30px; height:30px; border-radius:50%; background:var(--primary-tint); color:var(--primary-dark);
+    display:flex; align-items:center; justify-content:center; font-weight:700; font-size:12px;
+  }
+  .user-name{font-size:13px; font-weight:600;}
+
+  /* ---------- MAIN ---------- */
+  main{flex:1; min-width:0; padding:26px 34px 80px; max-width:1180px;}
+
+  .banner{
+    background:linear-gradient(90deg,var(--green),#0BB583); color:#fff;
+    padding:12px 20px; border-radius:12px; font-size:13.5px; font-weight:500;
+    display:flex; align-items:center; gap:9px; margin-bottom:26px;
+  }
+
+  h1.page-title{font-size:26px; font-weight:800; margin:0 0 4px;}
+  p.page-sub{color:var(--ink-soft); margin:0 0 26px; font-size:14.5px;}
+
+  .hero-card{
+    background:linear-gradient(120deg,var(--primary),#5B7FE8);
+    border-radius:18px; padding:34px 36px; color:#fff; position:relative; overflow:hidden;
+    margin-bottom:28px;
+  }
+  .hero-card .live-pill{
+    display:inline-block; background:rgba(255,255,255,.22); padding:4px 11px;
+    border-radius:20px; font-size:11.5px; font-weight:600; margin-bottom:14px;
+  }
+  .hero-card h2{font-size:25px; font-weight:800; margin:0 0 8px;}
+  .hero-card p{font-size:14px; opacity:.92; max-width:640px; line-height:1.55; margin:0 0 18px;}
+  .hero-card .note{font-size:12.5px; opacity:.85; margin-bottom:18px;}
+  .hero-btn{
+    background:#fff; color:var(--primary-dark); border:none; padding:12px 20px;
+    border-radius:10px; font-weight:700; font-size:13.5px; cursor:pointer;
+  }
+  .hero-btn:hover{background:#EEF2FF;}
+
+  .quick-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:32px;}
+  .quick-tile{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:20px; cursor:pointer; box-shadow:var(--shadow);
+  }
+  .quick-tile:hover{border-color:var(--primary);}
+  .quick-tile .qi{
+    width:38px; height:38px; border-radius:10px; background:var(--primary-tint); color:var(--primary-dark);
+    display:flex; align-items:center; justify-content:center; font-size:17px; margin-bottom:14px;
+  }
+  .quick-tile h4{margin:0 0 5px; font-size:15px; font-weight:700;}
+  .quick-tile p{margin:0; font-size:12.5px; color:var(--ink-soft); line-height:1.5;}
+
+  h3.section-h{font-size:17px; font-weight:800; margin:0 0 14px; display:flex; align-items:center; gap:9px;}
+  h3.section-h .bar{width:4px; height:16px; background:var(--green); border-radius:2px;}
+
+  .section-grid{display:grid; grid-template-columns:repeat(2,1fr); gap:16px;}
+  .section-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:20px; display:flex; align-items:center; justify-content:space-between;
+    cursor:pointer; box-shadow:var(--shadow);
+  }
+  .section-card:hover{border-color:var(--primary);}
+  .section-card .left{display:flex; align-items:center; gap:14px;}
+  .section-card .ic{
+    width:42px; height:42px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .ic.reading{background:#FDEEDC; color:#C9820A;}
+  .ic.listening{background:#E6F0FF; color:#2F5FD9;}
+  .ic.writing{background:#F1E8FF; color:#7C3AED;}
+  .ic.speaking{background:#E6F7F1; color:#0E9F6E;}
+  .section-card h4{margin:0 0 3px; font-size:15px; font-weight:700;}
+  .section-card p{margin:0; font-size:12.5px; color:var(--ink-soft);}
+  .section-card .arrow{color:var(--ink-faint); font-size:17px;}
+
+  /* ---------- BREADCRUMB / BACK ---------- */
+  .backbar{display:flex; align-items:center; gap:10px; margin-bottom:20px;}
+  .backbtn{
+    background:var(--surface); border:1px solid var(--border); border-radius:9px;
+    padding:8px 14px; font-size:13px; font-weight:600; color:var(--ink-soft); cursor:pointer;
+  }
+  .backbtn:hover{border-color:var(--primary); color:var(--primary-dark);}
+
+  /* ---------- TOPIC LIST ---------- */
+  .topic-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:16px;}
+  .topic-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px;
+    padding:18px; box-shadow:var(--shadow); cursor:pointer;
+  }
+  .topic-card.locked{cursor:default; opacity:.6;}
+  .topic-card:hover:not(.locked){border-color:var(--primary);}
+  .topic-tag{
+    font-size:11px; font-weight:700; letter-spacing:.03em; color:var(--primary-dark);
+    background:var(--primary-tint); display:inline-block; padding:3px 9px; border-radius:20px; margin-bottom:10px;
+  }
+  .topic-card.locked .topic-tag{background:#F1F2F6; color:var(--ink-faint);}
+  .topic-card h4{margin:0 0 6px; font-size:14.5px; font-weight:700;}
+  .topic-card p{margin:0; font-size:12px; color:var(--ink-soft); line-height:1.5;}
+  .soon-badge{font-size:11px; color:var(--ink-faint); font-weight:600; margin-top:10px; display:block;}
+
+  /* ---------- PRACTICE SHELL ---------- */
+  .practice-topbar{
+    display:flex; align-items:center; justify-content:space-between; background:var(--surface);
+    border:1px solid var(--border); border-radius:14px; padding:14px 20px; margin-bottom:22px; flex-wrap:wrap; gap:12px;
+  }
+  .timer-block{display:flex; align-items:center; gap:10px;}
+  .timer-num{font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:700; color:var(--primary-dark);}
+  .timer-lbl{font-size:11.5px; color:var(--ink-faint); text-transform:uppercase; letter-spacing:.05em;}
+  .timer-num.urgent{color:var(--red);}
+  .pill-btn{
+    background:var(--primary); color:#fff; border:none; padding:9px 16px; border-radius:9px;
+    font-size:13px; font-weight:600; cursor:pointer;
+  }
+  .pill-btn:hover{background:var(--primary-dark);}
+  .pill-btn.ghost{background:var(--surface); color:var(--ink-soft); border:1px solid var(--border);}
+  .pill-btn.ghost:hover{border-color:var(--primary); color:var(--primary-dark);}
+  .pill-btn:disabled{opacity:.5; cursor:wait;}
+
+  .passage-nav{display:flex; gap:6px; margin-bottom:16px;}
+  .passage-nav button{
+    background:var(--surface); border:1px solid var(--border); padding:7px 14px; border-radius:8px;
+    font-size:12.5px; font-weight:600; color:var(--ink-soft); cursor:pointer;
+  }
+  .passage-nav button.active{background:var(--ink); color:#fff; border-color:var(--ink);}
+
+  .passage-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:26px 28px;
+    box-shadow:var(--shadow); margin-bottom:22px; font-size:14.5px; line-height:1.65;
+  }
+  .passage-card h4{font-size:17px; font-weight:800; margin:0 0 12px;}
+  .passage-card p{margin:0 0 12px;}
+
+  .q-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px 18px; margin-bottom:10px;
+  }
+  .q-card.correct{border-color:var(--green); background:var(--green-tint);}
+  .q-card.wrong{border-color:var(--red); background:#FDECEC;}
+  .q-card .qn{font-size:11.5px; color:var(--ink-faint); font-weight:700; margin-bottom:6px;}
+  .q-card .qtext{font-size:14px; font-weight:600; margin-bottom:10px;}
+  .q-card .opts{display:flex; flex-direction:column; gap:6px;}
+  .q-card label{display:flex; align-items:center; gap:9px; font-size:13.5px; cursor:pointer;}
+  .q-card input[type=radio]{accent-color:var(--primary);}
+
+  .result-banner{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px 24px;
+    margin-top:18px; display:none; box-shadow:var(--shadow);
+  }
+  .result-banner.show{display:block;}
+  .result-banner .score{font-size:26px; font-weight:800; color:var(--primary-dark);}
+
+  textarea.essay{
+    width:100%; min-height:280px; font-family:'Inter',sans-serif; font-size:14.5px;
+    padding:18px; border:1px solid var(--border); border-radius:12px; background:var(--surface);
+    color:var(--ink); resize:vertical; line-height:1.65;
+  }
+  textarea.essay:focus{outline:none; border-color:var(--primary);}
+  .word-count{font-size:12px; color:var(--ink-faint); margin:8px 0 18px; font-family:'JetBrains Mono',monospace;}
+
+  .prompt-card{
+    background:var(--primary-tint); border-left:3px solid var(--primary); border-radius:10px;
+    padding:16px 20px; font-size:14.5px; margin-bottom:20px; line-height:1.55;
+  }
+  .prompt-card .tag{display:block; font-size:11px; font-weight:700; color:var(--primary-dark); margin-bottom:6px; letter-spacing:.04em;}
+
+  .feedback-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:22px 24px;
+    display:none; margin-top:20px; white-space:pre-wrap; font-size:14px; line-height:1.6; box-shadow:var(--shadow);
+  }
+  .feedback-card.show{display:block;}
+  .feedback-card .fh{font-size:12px; font-weight:700; color:var(--primary-dark); margin-bottom:10px; display:block;}
+
+  .cue-shell{display:grid; grid-template-columns:1fr 300px; gap:22px;}
+  @media(max-width:900px){ .cue-shell{grid-template-columns:1fr;} }
+  .cue-card2{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:24px 26px; box-shadow:var(--shadow);
+  }
+  .cue-card2 h5{font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-faint); margin:0 0 8px;}
+  .cue-card2 h4{font-size:19px; font-weight:800; margin:0 0 14px;}
+  .cue-card2 ul{margin:0; padding-left:18px; font-size:14px; line-height:1.7;}
+  .part-block{margin-bottom:22px;}
+  .part-label{font-size:11.5px; font-weight:700; color:var(--primary-dark); text-transform:uppercase; letter-spacing:.04em; margin-bottom:8px;}
+  .qa-list{margin:0; padding-left:18px; font-size:13.5px; line-height:1.8; color:var(--ink-soft);}
+
+  .stage-tracker{
+    background:var(--surface); border:1px solid var(--border); border-radius:14px; padding:20px; height:fit-content; box-shadow:var(--shadow);
+  }
+  .stage-tracker h5{font-size:12px; text-transform:uppercase; color:var(--ink-faint); letter-spacing:.05em; margin:0 0 12px;}
+  .stage-row{display:flex; align-items:center; gap:10px; padding:8px 0; font-size:13px; color:var(--ink-faint);}
+  .stage-row.active{color:var(--ink); font-weight:700;}
+  .stage-row .dot{width:8px; height:8px; border-radius:50%; background:var(--border);}
+  .stage-row.active .dot{background:var(--primary);}
+  .stage-row.done .dot{background:var(--green);}
+
+  .listen-transcript{
+    background:var(--bg); border:1px dashed var(--border); border-radius:10px; padding:16px 18px;
+    font-size:13.5px; line-height:1.6; color:var(--ink-soft); margin-bottom:18px; display:none;
+  }
+  .listen-transcript.show{display:block;}
+
+  table.bandtable{width:100%; border-collapse:collapse; font-size:13.5px; margin-top:8px;}
+  table.bandtable th, table.bandtable td{border:1px solid var(--border); padding:9px 12px; text-align:left;}
+  table.bandtable th{background:var(--ink); color:#fff; font-size:11px;}
+  table.bandtable tr:nth-child(even){background:var(--bg);}
+
+  @media(max-width:820px){
+    aside.sidebar{display:none;}
+    .quick-grid, .section-grid, .topic-grid{grid-template-columns:1fr;}
+  }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-mark">IE</div>
+    <div class="brand-name">IELTS <span>Practice</span></div>
+  </div>
+  <nav class="side-nav" id="sideNav">
+    <button data-view="dashboard" class="active"><span class="ic">⌂</span> Dashboard</button>
+    <button data-view="sections"><span class="ic">✎</span> Practice</button>
+    <button data-view="bands"><span class="ic">🎓</span> Band Scores</button>
+    <button data-view="stats"><span class="ic">📊</span> Stats</button>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="plan-box">
+      <div><span class="dot"></span><span class="label">Free Plan</span></div>
+      <div class="sub" id="sessionCount">0 practice sessions today</div>
+    </div>
+    <div class="user-row">
+      <div class="user-avatar" id="userInitials">FM</div>
+      <div class="user-name" id="userNameDisplay">Candidate</div>
+    </div>
+  </div>
+</aside>
+
+<main>
+  <div class="banner">📅 New topics added regularly — Reading &amp; Listening are being expanded first.</div>
+
+  <!-- ================= DASHBOARD VIEW ================= -->
+  <div class="view" id="view-dashboard">
+    <h1 class="page-title">Dashboard</h1>
+    <p class="page-sub">Welcome back! Continue your IELTS preparation journey.</p>
+
+    <div class="hero-card">
+      <span class="live-pill">● Live</span>
+      <h2>Instant AI band-score feedback</h2>
+      <p>Submit a Writing Task 2 essay and get an examiner-style breakdown across Task Response, Coherence &amp; Cohesion, Lexical Resource, and Grammatical Range &amp; Accuracy.</p>
+      <div class="note">✦ Bands 0–9 — modeled on the official IELTS rubric.</div>
+      <button class="hero-btn" onclick="goSection('writing')">Start Practicing →</button>
+    </div>
+
+    <div class="quick-grid">
+      <div class="quick-tile" onclick="goView('sections')">
+        <div class="qi">▶</div>
+        <h4>Start Practice</h4>
+        <p>Jump into a practice test for any IELTS section</p>
+      </div>
+      <div class="quick-tile" onclick="goView('bands')">
+        <div class="qi">🎓</div>
+        <h4>Band Scores</h4>
+        <p>See what each band actually means before you test</p>
+      </div>
+      <div class="quick-tile" onclick="goView('stats')">
+        <div class="qi">📊</div>
+        <h4>View Statistics</h4>
+        <p>Track sessions completed and scores this week</p>
+      </div>
+    </div>
+
+    <h3 class="section-h"><span class="bar"></span>Practice Sections</h3>
+    <div class="section-grid" id="dashboardSectionGrid"></div>
+  </div>
+
+  <!-- ================= SECTIONS (drill-down) VIEW ================= -->
+  <div class="view" id="view-sections" style="display:none;">
+    <h1 class="page-title">Practice</h1>
+    <p class="page-sub">Choose a skill to see available topics.</p>
+    <div class="section-grid" id="sectionsGrid"></div>
+  </div>
+
+  <!-- ================= TOPIC LIST VIEW ================= -->
+  <div class="view" id="view-topics" style="display:none;">
+    <div class="backbar"><button class="backbtn" onclick="goView('sections')">← Back to Practice</button></div>
+    <h1 class="page-title" id="topicListTitle">Reading</h1>
+    <p class="page-sub" id="topicListSub"></p>
+    <div class="topic-grid" id="topicGrid"></div>
+  </div>
+
+  <!-- ================= READING PRACTICE VIEW ================= -->
+  <div class="view" id="view-reading" style="display:none;">
+    <div class="backbar"><button class="backbtn" onclick="goView('topics')">← Back to topics</button></div>
+    <div class="practice-topbar">
+      <div class="timer-block">
+        <div><div class="timer-lbl">Reading — time remaining</div><div class="timer-num" id="readingTimerNum">60:00</div></div>
+      </div>
+      <div><button class="pill-btn ghost" id="readingTimerBtn" onclick="toggleReadingTimer()">Start timer</button></div>
+    </div>
+    <div class="passage-nav" id="readingPassageNav"></div>
+    <div class="passage-card" id="readingPassageCard"></div>
+    <div id="readingQs"></div>
+    <button class="pill-btn" onclick="checkReadingPassage()">Check this passage</button>
+    <div class="result-banner" id="readingResultBanner"></div>
+  </div>
+
+  <!-- ================= LISTENING PRACTICE VIEW ================= -->
+  <div class="view" id="view-listening" style="display:none;">
+    <div class="backbar"><button class="backbtn" onclick="goView('topics')">← Back to topics</button></div>
+    <div class="practice-topbar">
+      <div class="timer-block">
+        <div><div class="timer-lbl" id="listeningSectionLabel">Section 1 of 4 — time remaining</div><div class="timer-num" id="listeningTimerNum">10:00</div></div>
+      </div>
+      <div style="display:flex; gap:8px;">
+        <button class="pill-btn ghost" id="playAudioBtn" onclick="playListeningAudio()">▶ Play section audio</button>
+        <button class="pill-btn ghost" onclick="toggleListeningTimer()" id="listeningTimerBtn">Start timer</button>
+      </div>
+    </div>
+    <div class="listen-transcript" id="listeningTranscript"></div>
+    <div id="listeningQs"></div>
+    <div style="display:flex; gap:10px; margin-top:16px;">
+      <button class="pill-btn ghost" onclick="checkListeningSection()">Check this section</button>
+      <button class="pill-btn" id="nextListeningSectionBtn" onclick="nextListeningSection()">Next section →</button>
+    </div>
+    <div class="result-banner" id="listeningResultBanner"></div>
+  </div>
+
+  <!-- ================= WRITING PRACTICE VIEW ================= -->
+  <div class="view" id="view-writing" style="display:none;">
+    <div class="backbar"><button class="backbtn" onclick="goView('topics')">← Back to topics</button></div>
+    <div class="practice-topbar">
+      <div class="timer-block">
+        <div><div class="timer-lbl">Writing Task 2 — time remaining</div><div class="timer-num" id="writingTimerNum">40:00</div></div>
+      </div>
+      <div><button class="pill-btn ghost" id="writingTimerBtn" onclick="toggleWritingTimer()">Start timer</button></div>
+    </div>
+    <div class="prompt-card" id="writingPromptCard"></div>
+    <textarea class="essay" id="essayInput" placeholder="Start writing your essay here…"></textarea>
+    <div class="word-count" id="wordCount">0 words · aim for 250+</div>
+    <button class="pill-btn" id="feedbackBtn" onclick="getWritingFeedback()">Get band feedback</button>
+    <div class="feedback-card" id="feedbackCard"><span class="fh">Examiner notes</span><div id="feedbackContent"></div></div>
+  </div>
+
+  <!-- ================= SPEAKING PRACTICE VIEW ================= -->
+  <div class="view" id="view-speaking" style="display:none;">
+    <div class="backbar"><button class="backbtn" onclick="goView('topics')">← Back to topics</button></div>
+    <div class="practice-topbar">
+      <div class="timer-block">
+        <div><div class="timer-lbl" id="speakingStageLabel">Preparation time</div><div class="timer-num" id="speakingTimerNum">03:00</div></div>
+      </div>
+      <div><button class="pill-btn ghost" id="speakingTimerBtn" onclick="toggleSpeakingTimer()">Start</button></div>
+    </div>
+    <div class="cue-shell">
+      <div>
+        <div class="part-block">
+          <div class="part-label">Part 1 · Warm-up</div>
+          <ul class="qa-list" id="speakingPart1"></ul>
+        </div>
+        <div class="cue-card2" id="speakingCueCard" style="margin-bottom:22px;"></div>
+        <div class="part-block">
+          <div class="part-label">Part 3 · Discussion</div>
+          <ul class="qa-list" id="speakingPart3"></ul>
+        </div>
+      </div>
+      <div class="stage-tracker">
+        <h5>Session stages</h5>
+        <div class="stage-row active" id="stageRow-prep"><span class="dot"></span> Preparation (3:00)</div>
+        <div class="stage-row" id="stageRow-speak"><span class="dot"></span> Speaking (11:00)</div>
+        <div class="stage-row" id="stageRow-done"><span class="dot"></span> Session complete</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= BAND SCORES VIEW ================= -->
+  <div class="view" id="view-bands" style="display:none;">
+    <h1 class="page-title">Understanding Band Scores</h1>
+    <p class="page-sub">Your overall band is the average of all four sections, rounded to the nearest 0.5 or whole band.</p>
+    <table class="bandtable">
+      <tr><th>Band</th><th>Skill Level</th><th>What it typically means</th></tr>
+      <tr><td>9.0</td><td>Expert</td><td>Full operational command of English</td></tr>
+      <tr><td>7.0–8.0</td><td>Good–Very Good</td><td>Operational command, occasional inaccuracies; common target for skilled migration</td></tr>
+      <tr><td>6.0–6.5</td><td>Competent</td><td>Effective command despite inaccuracies; common minimum for university admission</td></tr>
+      <tr><td>5.0–5.5</td><td>Modest</td><td>Partial command, frequent problems in complex language</td></tr>
+      <tr><td>&lt;5.0</td><td>Limited–Extremely Limited</td><td>Significant communication breakdowns likely</td></tr>
+    </table>
+  </div>
+
+  <!-- ================= STATS VIEW ================= -->
+  <div class="view" id="view-stats" style="display:none;">
+    <h1 class="page-title">Stats</h1>
+    <p class="page-sub">Session tracking for this browser session (not saved between visits yet).</p>
+    <div class="topic-grid" id="statsGrid"></div>
+  </div>
+</main>
+
+<script>
+/* =========================================================
+   DATA
+   ========================================================= */
+const SECTIONS = [
+  { id:"reading", name:"Reading", icon:"📖", cls:"reading", desc:"3 passages · 40 questions · 60 minutes" },
+  { id:"listening", name:"Listening", icon:"🎧", cls:"listening", desc:"4 sections · 40 questions · 10 min/section" },
+  { id:"writing", name:"Writing", icon:"✍️", cls:"writing", desc:"Task 2 essay · 250+ words · 40 minutes" },
+  { id:"speaking", name:"Speaking", icon:"🗣️", cls:"speaking", desc:"3 parts · 3 min prep · 11 min speaking" },
+];
+
+// ---- READING: 2 full topics built, 3 marked coming soon ----
+const READING_TOPICS = [
+  {
+    id:"r1", topic:"Cities, Oceans & Money", available:true,
+    passages:[
+      { title:"The Return of the Urban Fox",
+        paragraphs:[
+          "Foxes have lived alongside cities for over a century, but their numbers in dense urban centres have risen sharply since the 1980s. Researchers initially assumed the animals were pushed into towns by shrinking rural habitat. More recent tracking studies suggest a different explanation: foxes are not being displaced, they are being drawn in by opportunity rather than pressure from outside.",
+          "Urban environments offer a steadier food supply than the countryside, from discarded takeaway containers to garden compost heaps, and a milder microclimate thanks to heat retained by buildings and pavement. Litters born in cities also tend to be smaller but survive at higher rates, since urban foxes face fewer natural predators and less competition over territory than their rural counterparts face in the wild.",
+          "This has led to a measurable behavioural and physical shift. Urban foxes have shorter snouts and smaller brains relative to body size than rural foxes, a pattern researchers compare to early-stage domestication, though foxes remain wild animals and should never be treated as pets or approached for feeding by hand.",
+          "Not every city is equally hospitable to foxes. They favour low-rise housing with gardens over dense high-rise districts, and their density correlates more closely with the amount of accessible green space than with a city's overall human population. Councils that have tried to reduce fox numbers through culling report limited long-term success, since vacated territories are quickly reoccupied by foxes moving in from neighbouring areas."
+        ],
+        qOffset:0,
+        statements:[
+          {s:"Researchers now believe foxes are pulled into cities by opportunity, not just pushed out of rural areas.", a:"True"},
+          {s:"Urban foxes face more competition for territory than rural foxes.", a:"False"},
+          {s:"Urban fox litters are larger than rural fox litters.", a:"False"},
+          {s:"Urban foxes have physically adapted with shorter snouts and smaller brains relative to body size.", a:"True"},
+          {s:"Researchers recommend feeding urban foxes by hand to encourage this domestication trend.", a:"False"},
+          {s:"Fox density correlates more with green space than with a city's total population.", a:"True"},
+          {s:"Culling programmes have permanently reduced fox populations in most cities.", a:"False"},
+          {s:"Foxes prefer dense high-rise districts over low-rise housing with gardens.", a:"False"},
+          {s:"The passage states exactly how many foxes live in the average city.", a:"Not Given"},
+          {s:"Urban foxes benefit from heat retained by buildings and pavement.", a:"True"},
+          {s:"The passage suggests foxes have lived near cities for over a hundred years.", a:"True"},
+          {s:"All councils that have tried culling report long-term success.", a:"False"},
+          {s:"The passage names a specific city with the highest fox population.", a:"Not Given"},
+          {s:"Fox numbers in dense urban centres began rising sharply before the 1980s.", a:"False"}
+        ]
+      },
+      { title:"Mapping the Ocean Floor",
+        paragraphs:[
+          "More of the surface of Mars has been mapped in detail than the floor of Earth's own oceans. As of the early 2020s, only around a quarter of the seabed had been surveyed using modern sonar techniques, with the remainder estimated using satellite gravity data — a method that reveals broad shapes but misses fine detail entirely.",
+          "This gap matters more than it might seem. Ocean floor topography influences currents, which in turn shape global weather patterns and the distribution of marine life across entire ocean basins. Underwater ridges and trenches also record geological history, offering clues about plate tectonics and past sea levels stretching back millions of years.",
+          "The Seabed 2030 project, a collaboration between several international ocean-mapping bodies, aims to produce a complete high-resolution map by the end of the decade. Much of the recent progress has come not from research vessels but from commercial shipping: modern cargo ships increasingly carry sonar equipment that logs seabed data automatically during routine voyages across the globe.",
+          "Even with this crowdsourced approach, the deepest trenches remain the hardest to chart, requiring specialised vessels that can withstand extreme pressure. Fewer than twenty people have ever visited the deepest point of the ocean, compared to over six hundred who have travelled to space."
+        ],
+        statements:[
+          {s:"More than half of the seabed had been mapped in detail by the early 2020s.", a:"False"},
+          {s:"Satellite gravity data can capture fine seabed detail as well as sonar.", a:"False"},
+          {s:"Ocean floor shape can influence global weather patterns.", a:"True"},
+          {s:"The Seabed 2030 project is run by a single national government.", a:"False"},
+          {s:"Cargo ships have contributed unexpectedly useful data to seabed mapping.", a:"True"},
+          {s:"The deepest ocean trenches are the easiest areas to chart.", a:"False"},
+          {s:"More people have been to space than to the deepest point of the ocean.", a:"True"},
+          {s:"The passage gives an exact date for when Seabed 2030 will finish.", a:"Not Given"},
+          {s:"Underwater ridges can reveal information about past sea levels.", a:"True"},
+          {s:"More of Mars's surface has been mapped in detail than Earth's ocean floor.", a:"True"},
+          {s:"The passage states that sonar equipment is expensive to install on cargo ships.", a:"Not Given"},
+          {s:"Specialised vessels are needed to chart the deepest trenches due to extreme pressure.", a:"True"}
+        ]
+      },
+      { title:"The Economics of Secondhand Fashion",
+        paragraphs:[
+          "The global market for secondhand clothing has grown substantially over the past decade, driven by a combination of rising environmental awareness, social media resale platforms, and shifting attitudes toward previously owned goods, particularly among younger consumers entering the market for the first time.",
+          "Economists studying the sector note an interesting tension: as secondhand markets grow, they can either reduce or increase overall clothing consumption, depending on consumer behaviour. Some buyers use resale platforms to replace new purchases entirely, lowering their overall environmental footprint. Others use the resale value of clothing as justification to buy more new items, since they can recoup part of the cost later — a pattern researchers term the 'closet turnover effect.'",
+          "Resale platforms have also changed how brands approach product design. Some fashion companies now factor resale value into their marketing, promoting items as good investments that will 'hold value,' a strategy borrowed directly from luxury goods marketing. This has blurred the line between fast fashion and higher-end pricing strategies in ways not seen a decade ago.",
+          "Despite its growth, secondhand clothing still represents only a small fraction of the global apparel market. Analysts caution that without changes to production volumes at the source, resale platforms alone are unlikely to meaningfully offset the environmental cost of new clothing manufacturing worldwide."
+        ],
+        statements:[
+          {s:"The secondhand clothing market has grown mainly due to falling clothing prices.", a:"False"},
+          {s:"Younger consumers are noted as a driving force behind secondhand fashion's growth.", a:"True"},
+          {s:"Secondhand markets always reduce overall clothing consumption.", a:"False"},
+          {s:"The 'closet turnover effect' describes buying more new items because of resale value.", a:"True"},
+          {s:"Some brands now market clothing as items that will 'hold value.'", a:"True"},
+          {s:"This value-holding marketing strategy originated in the fast fashion industry before spreading to luxury goods.", a:"False"},
+          {s:"Secondhand clothing already makes up the majority of the global apparel market.", a:"False"},
+          {s:"Analysts believe resale platforms alone can fully offset new clothing's environmental impact.", a:"False"},
+          {s:"The passage names a specific resale platform by name.", a:"Not Given"},
+          {s:"Social media is mentioned as a factor in the secondhand market's growth.", a:"True"},
+          {s:"The passage states secondhand clothing sales have overtaken new clothing sales in some countries.", a:"Not Given"},
+          {s:"Some buyers replace new purchases entirely by using resale platforms.", a:"True"},
+          {s:"The passage suggests production volumes at the source need to change for real environmental impact.", a:"True"}
+        ]
+      }
+    ]
+  },
+  {
+    id:"r2", topic:"History, Health & Ideas", available:true,
+    passages:[
+      { title:"The Printing Press and the Spread of Literacy",
+        paragraphs:[
+          "Before the mid-15th century, books in Europe were copied by hand, a process that could take a single scribe months to complete for a single volume. Johannes Gutenberg's development of a movable-type printing press around 1440 did not simply speed up book production — it fundamentally altered who had access to written knowledge across the continent.",
+          "Within fifty years of Gutenberg's press, an estimated twenty million books had been printed across Europe, more than had been produced by scribes in the preceding thousand years combined. This abundance drove down the cost of books considerably, placing them within reach of merchants and tradespeople, not just clergy and nobility as had previously been the case.",
+          "Literacy rates rose accordingly, though unevenly across regions. Cities with printing houses saw faster gains than rural areas, and literacy remained more common among men than women well into the 18th century. Some historians argue the press's greatest impact was not literacy itself but standardisation — printed texts fixed spelling and grammar in ways handwritten copies never had, gradually shaping modern national languages.",
+          "The press also enabled ideas to spread faster than authorities could suppress them, a factor frequently cited in the rapid spread of the Protestant Reformation after 1517, when pamphlets could reach distant towns within weeks rather than the years it once took for handwritten ideas to travel."
+        ],
+        statements:[
+          {s:"Before the printing press, books were produced faster than after it.", a:"False"},
+          {s:"Twenty million books were printed in Europe within fifty years of Gutenberg's press.", a:"True"},
+          {s:"Book prices rose after the printing press was introduced.", a:"False"},
+          {s:"Literacy gains were the same in cities and rural areas.", a:"False"},
+          {s:"Literacy remained more common among men than women into the 18th century.", a:"True"},
+          {s:"Some historians consider standardisation the press's most significant effect.", a:"True"},
+          {s:"The printing press had no connection to the spread of the Protestant Reformation.", a:"False"},
+          {s:"Pamphlets could reach distant towns within weeks after the press was introduced.", a:"True"},
+          {s:"The passage gives Gutenberg's exact birth year.", a:"Not Given"},
+          {s:"Only clergy and nobility could afford books before the printing press became widespread.", a:"True"},
+          {s:"The passage states printed texts fixed spelling and grammar more than handwritten copies did.", a:"True"},
+          {s:"The Reformation began before the printing press was invented.", a:"False"},
+          {s:"The passage names other European countries besides where Gutenberg worked.", a:"Not Given"}
+        ]
+      },
+      { title:"Why Sleep Debt Doesn't Fully Repay",
+        paragraphs:[
+          "It has become common to speak of 'catching up' on sleep over the weekend after a short week of late nights. Research on this idea, however, paints a more complicated picture. While extra sleep can restore some measures of alertness, several studies suggest that metabolic effects of chronic sleep restriction are not fully reversed by one or two nights of extended rest.",
+          "In one widely cited study, participants restricted to five hours of sleep for a week showed reduced insulin sensitivity, a marker linked to diabetes risk. After a weekend of recovery sleep, alertness scores returned close to baseline, but insulin sensitivity remained impaired, suggesting the body's metabolic systems recover more slowly than its cognitive systems do.",
+          "Researchers caution against interpreting this as a reason to abandon recovery sleep altogether — sleeping in after a poor week is still better than not sleeping in at all. The concern is more about routine reliance on a 'boom and bust' sleep pattern as a long-term substitute for consistent, adequate sleep across the whole week.",
+          "Shift workers, whose schedules often force irregular sleep patterns, show these metabolic effects most clearly, and are consistently found in population studies to have higher rates of metabolic conditions than workers with regular daytime hours, even when other lifestyle factors are controlled for."
+        ],
+        statements:[
+          {s:"Weekend recovery sleep fully reverses all effects of a week of sleep restriction.", a:"False"},
+          {s:"In the cited study, alertness scores returned close to baseline after recovery sleep.", a:"True"},
+          {s:"Insulin sensitivity remained impaired even after recovery sleep in the cited study.", a:"True"},
+          {s:"Researchers advise people to stop sleeping in on weekends entirely.", a:"False"},
+          {s:"The passage warns against relying on a 'boom and bust' sleep pattern long-term.", a:"True"},
+          {s:"Shift workers show clearer metabolic effects from irregular sleep than daytime workers.", a:"True"},
+          {s:"The study restricted participants to five hours of sleep for a month.", a:"False"},
+          {s:"Metabolic recovery from sleep loss is described as slower than cognitive recovery.", a:"True"},
+          {s:"The passage names the exact country where the cited study took place.", a:"Not Given"},
+          {s:"Shift workers have higher rates of metabolic conditions even when lifestyle factors are controlled for.", a:"True"},
+          {s:"The passage claims recovery sleep provides no benefit whatsoever.", a:"False"}
+        ]
+      },
+      { title:"Why We Yawn When We See Others Yawn",
+        paragraphs:[
+          "Contagious yawning, the tendency to yawn after seeing or hearing someone else yawn, has been documented in humans, chimpanzees, dogs, and even some birds. Despite its familiarity, scientists have not settled on a single explanation for why it happens, though several competing theories currently dominate the research.",
+          "One theory links contagious yawning to empathy, since studies in humans show people are more likely to 'catch' a yawn from someone emotionally close to them, such as a family member, than from a stranger. This has led some researchers to view it as a subtle social bonding mechanism rather than a purely physical reflex.",
+          "A separate theory focuses on brain temperature regulation, suggesting yawning helps cool the brain, and that contagious yawning may simply be an unconscious mimicry of a physiological state rather than anything socially meaningful at all. Supporters of this view point to studies where yawning frequency decreased when subjects held cold packs to their foreheads.",
+          "Dogs offer an interesting test case, since they yawn contagiously in response to human yawns but not usually to other dogs' yawns, hinting that the mechanism may differ depending on the social relationship between species and individuals rather than being a fixed, universal reflex."
+        ],
+        statements:[
+          {s:"Contagious yawning has only been documented in humans.", a:"False"},
+          {s:"Scientists agree on a single explanation for contagious yawning.", a:"False"},
+          {s:"Studies suggest people are more likely to catch a yawn from a stranger than a family member.", a:"False"},
+          {s:"The empathy theory views contagious yawning as a possible social bonding mechanism.", a:"True"},
+          {s:"The brain temperature theory suggests yawning helps cool the brain.", a:"True"},
+          {s:"Yawning frequency increased when subjects held cold packs to their foreheads in some studies.", a:"False"},
+          {s:"Dogs yawn contagiously in response to other dogs' yawns more than to human yawns.", a:"False"},
+          {s:"The passage suggests the yawning mechanism may vary depending on the relationship between individuals.", a:"True"},
+          {s:"The passage states exactly how many species have been tested for contagious yawning.", a:"Not Given"},
+          {s:"Birds have been documented showing some form of contagious yawning.", a:"True"},
+          {s:"Contagious yawning is described as a reflex with one confirmed cause.", a:"False"},
+          {s:"The passage claims dogs never yawn in response to humans.", a:"False"},
+          {s:"Cooling the forehead was tested as a way to influence yawning frequency.", a:"True"}
+        ]
+      }
+    ]
+  },
+  { id:"r3", topic:"Space & Exploration", available:false },
+  { id:"r4", topic:"Language & Linguistics", available:false },
+  { id:"r5", topic:"Business & Innovation", available:false },
+];
+
+// ---- LISTENING: 1 full topic built, 4 marked coming soon ----
+const LISTENING_TOPICS = [
+  {
+    id:"l1", topic:"Everyday Life & Campus", available:true,
+    sections:[
+      { label:"Section 1 — Booking a Hotel Room", type:"Everyday conversation",
+        transcript:"Receptionist: Good afternoon, Lakeside Hotel, how can I help? Caller: Hi, I'd like to book a room for the last weekend of September, so that's the 26th to the 28th. Receptionist: Sure, for how many guests? Caller: Just two of us. Receptionist: We have a double room available at 95 dollars a night, or a deluxe room with a lake view at 130 a night. Caller: We'll take the double room. Receptionist: Great, can I get your name please? Caller: It's Sarah Bennett, that's B-E-N-N-E-T-T. Receptionist: And a contact number? Caller: 0712 445 908. Receptionist: Perfect. Breakfast is included, and check-in is from 2pm. Would you like to add airport pickup for an extra 20 dollars? Caller: Yes, that would be great actually. Receptionist: No problem, I'll note that down. Your confirmation will be sent by email.",
+        questions:[
+          {q:"What dates does the caller want to book?", opts:["19th to 21st September","26th to 28th September","26th to 28th October"], a:1},
+          {q:"How many guests is the booking for?", opts:["One","Two","Four"], a:1},
+          {q:"Which room does the caller choose?", opts:["Double room","Deluxe room with lake view","Family suite"], a:0},
+          {q:"How is the caller's surname spelled?", opts:["Bennet","Benett","Bennett"], a:2},
+          {q:"What time does check-in start?", opts:["12pm","2pm","4pm"], a:1},
+          {q:"Is breakfast included in the room rate?", opts:["Yes","No","Only on weekends"], a:0},
+          {q:"What extra service does the caller add?", opts:["Late checkout","Airport pickup","Spa access"], a:1},
+          {q:"How much extra does this service cost?", opts:["10 dollars","15 dollars","20 dollars"], a:2},
+          {q:"How will the booking confirmation be sent?", opts:["By text message","By email","By post"], a:1},
+          {q:"What is the price of the deluxe room per night?", opts:["95 dollars","110 dollars","130 dollars"], a:2}
+        ]
+      },
+      { label:"Section 2 — Campus Facilities Tour", type:"Monologue",
+        transcript:"Welcome to Redwood College. I'll give you a quick overview of the main facilities before you head to your first class. Starting at the main entrance, the library is straight ahead, and it's open from 8am to 10pm on weekdays. If you continue past the library, you'll reach the student cafeteria on your left, which serves food until 7pm. The sports centre is a bit further out, about a five-minute walk behind the main building, and it includes a swimming pool that's free for students on Tuesday and Thursday evenings. The health centre is located on the ground floor of Building C, and you don't need an appointment for minor issues, just walk in before 4pm. Finally, the career services office, which many of you will want to visit before graduation, is on the second floor of the main building, right next to the student union office.",
+        questions:[
+          {q:"What time does the library close on weekdays?", opts:["8pm","9pm","10pm"], a:2},
+          {q:"Where is the cafeteria located relative to the library?", opts:["Before it","Past it, on the left","Past it, on the right"], a:1},
+          {q:"Until what time does the cafeteria serve food?", opts:["6pm","7pm","8pm"], a:1},
+          {q:"How far is the sports centre from the main building?", opts:["A 2-minute walk","A 5-minute walk","A 10-minute walk"], a:1},
+          {q:"On which days is the pool free for students?", opts:["Monday and Wednesday","Tuesday and Thursday","Saturday and Sunday"], a:1},
+          {q:"Where is the health centre located?", opts:["Ground floor of Building C","First floor of Building A","Basement of the library"], a:0},
+          {q:"Do students need an appointment for minor health issues?", opts:["Yes, always","No, walk-ins accepted before 4pm","Only on weekends"], a:1},
+          {q:"Where is the career services office located?", opts:["Ground floor, Building C","Second floor, main building","Sports centre annex"], a:1},
+          {q:"What office is next to career services?", opts:["Health centre","Student union office","Library help desk"], a:1},
+          {q:"What speaker gives this overview?", opts:["A student guide","A professor","The college president"], a:0}
+        ]
+      },
+      { label:"Section 3 — Discussing a Group Project", type:"Academic discussion",
+        transcript:"Tutor: So, how's the group project on renewable energy coming along? Maria: We've split the research, but we're stuck on which case study to focus on. James: I still think the wind farm example is stronger, it has more available data. Maria: I disagree, actually, I think the solar case study connects better to our essay question about urban adoption. Tutor: That's a fair point, Maria — the question does ask specifically about cities. James: Okay, that's true, I hadn't thought about it that way. I suppose the wind data was just easier to find. Tutor: Would you both be able to combine them, using solar as the main case and wind as a comparison point? Maria: That could work. James: Yeah, I'm fine with that now. Tutor: Great, and remember the deadline is the 14th, not the 21st as originally planned, since the department moved it up.",
+        questions:[
+          {q:"What is the group project topic?", opts:["Renewable energy","Urban planning","Climate policy"], a:0},
+          {q:"What are the two students stuck deciding between?", opts:["Two research methods","Two case studies","Two essay questions"], a:1},
+          {q:"Which case study does James initially prefer?", opts:["Solar","Wind farm","Hydroelectric"], a:1},
+          {q:"Why does Maria prefer the solar case study?", opts:["It has more data","It connects better to the essay question about cities","It was easier to research"], a:1},
+          {q:"What does James admit about the wind data?", opts:["It was inaccurate","It was just easier to find","It was outdated"], a:1},
+          {q:"What does the tutor suggest they do?", opts:["Choose only one case study","Combine solar as main, wind as comparison","Start the project over"], a:1},
+          {q:"Does James agree to the tutor's suggestion?", opts:["Yes","No","He is undecided"], a:0},
+          {q:"What is the final answer for the project deadline?", opts:["The 14th","The 21st","The 28th"], a:0},
+          {q:"Why was the deadline changed?", opts:["Students requested it","The department moved it up","A public holiday"], a:1},
+          {q:"How many people are speaking in this discussion?", opts:["Two","Three","Four"], a:1}
+        ]
+      },
+      { label:"Section 4 — Lecture on Coral Reef Bleaching", type:"Academic lecture",
+        transcript:"Today I want to talk about coral bleaching, a process that's become increasingly common as ocean temperatures rise. Coral reefs are built by tiny animals called polyps, which live in a mutually beneficial relationship with algae called zooxanthellae. These algae live inside the coral's tissue and provide it with the majority of its energy through photosynthesis, while also giving reefs their vibrant colour. When water temperatures rise even slightly above normal for a sustained period, the coral becomes stressed and expels these algae, causing it to turn white, which is what we call bleaching. Bleached coral is not dead, but it is significantly weakened, and if temperatures don't return to normal within a few weeks, the coral will eventually starve. Recovery is possible if conditions improve quickly enough, but repeated bleaching events, which are becoming more frequent, leave reefs less able to recover each time. The Great Barrier Reef, for instance, experienced four mass bleaching events between 2016 and 2022 alone, compared to only one recorded event in the twenty years prior.",
+        questions:[
+          {q:"What builds coral reefs according to the lecture?", opts:["Fish", "Tiny animals called polyps","Underwater plants"], a:1},
+          {q:"What do zooxanthellae provide to coral?", opts:["Protection from predators","Most of its energy through photosynthesis","Structural support"], a:1},
+          {q:"What causes coral to turn white?", opts:["Pollution","Expelling algae due to heat stress","Lack of sunlight"], a:1},
+          {q:"Is bleached coral immediately dead?", opts:["Yes","No, but it is weakened","Only in deep water"], a:1},
+          {q:"What happens if temperatures don't return to normal after bleaching?", opts:["The coral recovers automatically","The coral eventually starves","The coral changes colour again"], a:1},
+          {q:"What affects a reef's ability to recover from bleaching?", opts:["Water depth only","Repeated bleaching events", "Fish population size"], a:1},
+          {q:"How many mass bleaching events did the Great Barrier Reef experience between 2016 and 2022?", opts:["One","Two","Four"], a:2},
+          {q:"How many events were recorded in the twenty years prior to that?", opts:["Zero","One","Three"], a:1},
+          {q:"What gives reefs their vibrant colour?", opts:["Minerals in the water","The algae living in coral tissue","Sunlight reflection"], a:1},
+          {q:"What is the overall trend in bleaching events described in the lecture?", opts:["Becoming less frequent","Staying the same","Becoming more frequent"], a:2}
+        ]
+      }
+    ]
+  },
+  { id:"l2", topic:"Travel & Accommodation", available:false },
+  { id:"l3", topic:"University Life", available:false },
+  { id:"l4", topic:"Workplace & Business", available:false },
+  { id:"l5", topic:"Science & Environment", available:false },
+];
+
+// ---- WRITING: all 5 topics ----
+const WRITING_TOPICS = [
+  { id:"w1", topic:"Education", tag:"Task 2 · Education", text:"Some people believe that unpaid community service should be a compulsory part of high school education. To what extent do you agree or disagree?" },
+  { id:"w2", topic:"Technology", tag:"Task 2 · Technology", text:"Many people now rely on smartphones for most daily tasks, from banking to navigation. Do the advantages of this dependence outweigh the disadvantages?" },
+  { id:"w3", topic:"Environment", tag:"Task 2 · Environment", text:"Some argue that individuals can do little to address climate change and that responsibility lies mainly with governments and large corporations. To what extent do you agree?" },
+  { id:"w4", topic:"Work & Career", tag:"Task 2 · Work", text:"Remote work has become increasingly common since 2020. Discuss the advantages and disadvantages of employees working from home rather than in a traditional office." },
+  { id:"w5", topic:"Society", tag:"Task 2 · Society", text:"In many countries, the gap between the incomes of the rich and the poor is increasing. What problems does this cause, and what solutions can you suggest?" },
+];
+
+// ---- SPEAKING: all 5 topics, Part 1/2/3 structure ----
+const SPEAKING_TOPICS = [
+  { id:"s1", topic:"Skills & Learning",
+    part1:["Do you enjoy learning new things? Why or why not?","What was the last new skill you tried to learn?","Do you prefer learning alone or with other people?"],
+    cue:{ title:"Describe a skill you would like to learn", points:["what the skill is","how you would learn it","how long it would take to learn","and explain why you want to learn this skill"] },
+    part3:["Do you think schools teach the right skills for modern life?","How has technology changed the way people learn new skills?","Should adults keep learning new skills throughout their lives?"]
+  },
+  { id:"s2", topic:"Technology",
+    part1:["What piece of technology do you use most often?","Do you find new technology easy or difficult to learn?","How has technology changed your daily routine?"],
+    cue:{ title:"Describe a piece of technology you find useful", points:["what it is","how often you use it","what you use it for","and explain why it is useful to you"] },
+    part3:["How dependent do you think people have become on technology?","What are the downsides of relying heavily on smartphones?","Do you think future technology will improve people's quality of life?"]
+  },
+  { id:"s3", topic:"Decisions",
+    part1:["Are you generally a quick decision-maker or do you take your time?","Who do you usually ask for advice on big decisions?","Can you describe a small decision you made today?"],
+    cue:{ title:"Describe a decision that was difficult to make", points:["what the decision was","when you made it","who helped you make it","and explain why it was difficult"] },
+    part3:["Do you think it's better to make decisions alone or with input from others?","How does age affect the way people make decisions?","Can too much information make decision-making harder?"]
+  },
+  { id:"s4", topic:"Travel",
+    part1:["Do you enjoy travelling? Why or why not?","What was the last place you visited?","Do you prefer travelling alone or with others?"],
+    cue:{ title:"Describe a place you would like to visit in the future", points:["where it is","how you learned about it","what you would do there","and explain why you want to visit it"] },
+    part3:["How has tourism changed in your country over the years?","What are the benefits and drawbacks of tourism for local communities?","Do you think virtual travel experiences could ever replace real travel?"]
+  },
+  { id:"s5", topic:"Books & Reading",
+    part1:["Do you enjoy reading? What kinds of books do you like?","Did you read a lot as a child?","Do you prefer physical books or e-books?"],
+    cue:{ title:"Describe a book that had a strong impact on you", points:["what the book was about","when you read it","why you read it","and explain what impact it had on you"] },
+    part3:["Do you think reading habits are changing among young people today?","What role do libraries play in a community?","How does reading fiction benefit people compared to non-fiction?"]
+  }
+];
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let sessionCount = 0;
+let currentSectionId = null;
+let currentTopicIndex = 0;
+
+/* =========================================================
+   NAV / VIEW SWITCHING
+   ========================================================= */
+function goView(view){
+  document.querySelectorAll('.view').forEach(v=>v.style.display='none');
+  document.getElementById('view-'+view).style.display='block';
+  document.querySelectorAll('#sideNav button').forEach(b=>b.classList.remove('active'));
+  const map = {dashboard:'dashboard', sections:'sections', topics:'sections', reading:'sections', listening:'sections', writing:'sections', speaking:'sections', bands:'bands', stats:'stats'};
+  const navBtn = document.querySelector(`#sideNav button[data-view="${map[view]||view}"]`);
+  if(navBtn) navBtn.classList.add('active');
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('#sideNav button').forEach(btn=>{
+  btn.addEventListener('click', ()=>goView(btn.dataset.view));
+});
+
+function renderSectionGrids(){
+  const html = SECTIONS.map(s=>`
+    <div class="section-card" onclick="goSection('${s.id}')">
+      <div class="left">
+        <div class="ic ${s.cls}">${s.icon}</div>
+        <div><h4>${s.name}</h4><p>${s.desc}</p></div>
+      </div>
+      <div class="arrow">→</div>
+    </div>`).join('');
+  document.getElementById('dashboardSectionGrid').innerHTML = html;
+  document.getElementById('sectionsGrid').innerHTML = html;
+}
+renderSectionGrids();
+
+function getTopicsFor(sectionId){
+  return {reading:READING_TOPICS, listening:LISTENING_TOPICS, writing:WRITING_TOPICS, speaking:SPEAKING_TOPICS}[sectionId];
+}
+
+function goSection(sectionId){
+  currentSectionId = sectionId;
+  const s = SECTIONS.find(x=>x.id===sectionId);
+  document.getElementById('topicListTitle').textContent = s.name;
+  document.getElementById('topicListSub').textContent = s.desc;
+  const topics = getTopicsFor(sectionId);
+  document.getElementById('topicGrid').innerHTML = topics.map((t,i)=>{
+    const avail = t.available !== false; // writing/speaking have no 'available' flag -> true
+    return `
+    <div class="topic-card ${avail?'':'locked'}" onclick="${avail?`openTopic('${sectionId}',${i})`:''}">
+      <span class="topic-tag">${s.name}</span>
+      <h4>${t.topic}</h4>
+      <p>${avail ? 'Tap to start this practice set.' : 'Content in progress — check back soon.'}</p>
+      ${avail?'':'<span class="soon-badge">🔒 Coming soon</span>'}
+    </div>`;
+  }).join('');
+  goView('topics');
+}
+
+function openTopic(sectionId, index){
+  currentTopicIndex = index;
+  sessionCount++; document.getElementById('sessionCount').textContent = `${sessionCount} practice session${sessionCount===1?'':'s'} today`;
+  if(sectionId==='reading') startReading(index);
+  if(sectionId==='listening') startListening(index);
+  if(sectionId==='writing') startWriting(index);
+  if(sectionId==='speaking') startSpeaking(index);
+}
+
+/* =========================================================
+   READING ENGINE
+   ========================================================= */
+let readingTopic, readingPassageIdx = 0, readingTimer=3600, readingInterval=null, readingRunning=false;
+function startReading(i){
+  readingTopic = READING_TOPICS[i];
+  readingPassageIdx = 0;
+  readingTimer = 3600; readingRunning=false; clearInterval(readingInterval);
+  updateReadingTimerDisplay();
+  document.getElementById('readingTimerBtn').textContent='Start timer';
+  renderReadingPassageNav();
+  renderReadingPassage();
+  goView('reading');
+}
+function renderReadingPassageNav(){
+  document.getElementById('readingPassageNav').innerHTML = readingTopic.passages.map((p,i)=>
+    `<button class="${i===readingPassageIdx?'active':''}" onclick="switchReadingPassage(${i})">Passage ${i+1}</button>`
+  ).join('');
+}
+function switchReadingPassage(i){ readingPassageIdx=i; renderReadingPassageNav(); renderReadingPassage(); }
+function renderReadingPassage(){
+  const p = readingTopic.passages[readingPassageIdx];
+  document.getElementById('readingPassageCard').innerHTML = `<h4>${p.title}</h4>` + p.paragraphs.map(t=>`<p>${t}</p>`).join('');
+  document.getElementById('readingQs').innerHTML = p.statements.map((st,qi)=>`
+    <div class="q-card" data-answer="${st.a}">
+      <div class="qn">Question ${qi+1}</div>
+      <div class="qtext">${st.s}</div>
+      <div class="opts">
+        ${['True','False','Not Given'].map(opt=>`<label><input type="radio" name="rp${qi}" value="${opt}"> ${opt}</label>`).join('')}
+      </div>
+    </div>`).join('');
+  document.getElementById('readingResultBanner').classList.remove('show');
+}
+function checkReadingPassage(){
+  const cards = document.querySelectorAll('#readingQs .q-card');
+  let correct = 0;
+  cards.forEach((c,qi)=>{
+    const sel = document.querySelector(`input[name="rp${qi}"]:checked`);
+    c.classList.remove('correct','wrong');
+    if(sel && sel.value === c.dataset.answer){ c.classList.add('correct'); correct++; }
+    else{ c.classList.add('wrong'); }
+  });
+  const box = document.getElementById('readingResultBanner');
+  box.classList.add('show');
+  box.innerHTML = `<div class="score">${correct} / ${cards.length}</div><div style="color:var(--ink-soft); font-size:13px; margin-top:4px;">on this passage — switch to the next passage tab above to continue.</div>`;
+}
+function toggleReadingTimer(){
+  const btn = document.getElementById('readingTimerBtn');
+  if(readingRunning){ clearInterval(readingInterval); readingRunning=false; btn.textContent='Resume timer'; }
+  else{
+    readingRunning=true; btn.textContent='Pause timer';
+    readingInterval = setInterval(()=>{
+      if(readingTimer>0){ readingTimer--; updateReadingTimerDisplay(); }
+      else{ clearInterval(readingInterval); readingRunning=false; btn.textContent='Time up'; }
+    },1000);
+  }
+}
+function updateReadingTimerDisplay(){
+  const el = document.getElementById('readingTimerNum');
+  el.textContent = fmtTime(readingTimer);
+  el.classList.toggle('urgent', readingTimer<300);
+}
+
+/* =========================================================
+   LISTENING ENGINE
+   ========================================================= */
+let listeningTopic, listeningSectionIdx=0, listeningTimer=600, listeningInterval=null, listeningRunning=false;
+function startListening(i){
+  listeningTopic = LISTENING_TOPICS[i];
+  listeningSectionIdx = 0;
+  loadListeningSection();
+  goView('listening');
+}
+function loadListeningSection(){
+  listeningTimer=600; listeningRunning=false; clearInterval(listeningInterval);
+  document.getElementById('listeningTimerBtn').textContent='Start timer';
+  updateListeningTimerDisplay();
+  const sec = listeningTopic.sections[listeningSectionIdx];
+  document.getElementById('listeningSectionLabel').textContent = `${sec.label} — time remaining`;
+  document.getElementById('listeningTranscript').classList.remove('show');
+  document.getElementById('listeningTranscript').textContent = sec.transcript;
+  document.getElementById('listeningQs').innerHTML = sec.questions.map((q,qi)=>`
+    <div class="q-card" data-answer="${q.a}">
+      <div class="qn">Question ${qi+1}</div>
+      <div class="qtext">${q.q}</div>
+      <div class="opts">
+        ${q.opts.map((o,oi)=>`<label><input type="radio" name="lq${qi}" value="${oi}"> ${o}</label>`).join('')}
+      </div>
+    </div>`).join('');
+  document.getElementById('listeningResultBanner').classList.remove('show');
+  document.getElementById('nextListeningSectionBtn').textContent =
+    listeningSectionIdx < listeningTopic.sections.length-1 ? 'Next section →' : 'Finish topic ✓';
+}
+function playListeningAudio(){
+  const sec = listeningTopic.sections[listeningSectionIdx];
+  document.getElementById('listeningTranscript').classList.add('show');
+  if('speechSynthesis' in window){
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(sec.transcript);
+    u.rate = 0.95;
+    window.speechSynthesis.speak(u);
+  }
+}
+function checkListeningSection(){
+  const cards = document.querySelectorAll('#listeningQs .q-card');
+  let correct = 0;
+  cards.forEach((c,qi)=>{
+    const sel = document.querySelector(`input[name="lq${qi}"]:checked`);
+    c.classList.remove('correct','wrong');
+    if(sel && sel.value === c.dataset.answer){ c.classList.add('correct'); correct++; }
+    else{ c.classList.add('wrong'); }
+  });
+  const box = document.getElementById('listeningResultBanner');
+  box.classList.add('show');
+  box.innerHTML = `<div class="score">${correct} / ${cards.length}</div><div style="color:var(--ink-soft); font-size:13px; margin-top:4px;">on this section.</div>`;
+}
+function nextListeningSection(){
+  if(listeningSectionIdx < listeningTopic.sections.length-1){
+    listeningSectionIdx++; loadListeningSection();
+  } else {
+    alert("Nice work — you've completed all four sections of this listening topic!");
+    goView('topics');
+  }
+}
+function toggleListeningTimer(){
+  const btn = document.getElementById('listeningTimerBtn');
+  if(listeningRunning){ clearInterval(listeningInterval); listeningRunning=false; btn.textContent='Resume timer'; }
+  else{
+    listeningRunning=true; btn.textContent='Pause timer';
+    listeningInterval = setInterval(()=>{
+      if(listeningTimer>0){ listeningTimer--; updateListeningTimerDisplay(); }
+      else{ clearInterval(listeningInterval); listeningRunning=false; btn.textContent='Time up'; }
+    },1000);
+  }
+}
+function updateListeningTimerDisplay(){
+  const el = document.getElementById('listeningTimerNum');
+  el.textContent = fmtTime(listeningTimer);
+  el.classList.toggle('urgent', listeningTimer<60);
+}
+
+/* =========================================================
+   WRITING ENGINE
+   ========================================================= */
+let writingTopic, writingTimer=2400, writingInterval=null, writingRunning=false;
+function startWriting(i){
+  writingTopic = WRITING_TOPICS[i];
+  writingTimer=2400; writingRunning=false; clearInterval(writingInterval);
+  document.getElementById('writingTimerBtn').textContent='Start timer';
+  updateWritingTimerDisplay();
+  document.getElementById('writingPromptCard').innerHTML = `<span class="tag">${writingTopic.tag}</span>${writingTopic.text}`;
+  document.getElementById('essayInput').value='';
+  document.getElementById('wordCount').textContent='0 words · aim for 250+';
+  document.getElementById('feedbackCard').classList.remove('show');
+  goView('writing');
+}
+document.getElementById('essayInput').addEventListener('input', ()=>{
+  const words = document.getElementById('essayInput').value.trim().split(/\s+/).filter(Boolean).length;
+  document.getElementById('wordCount').textContent = `${words} words` + (words<250 ? ' · aim for 250+' : ' · good length');
+});
+function toggleWritingTimer(){
+  const btn = document.getElementById('writingTimerBtn');
+  if(writingRunning){ clearInterval(writingInterval); writingRunning=false; btn.textContent='Resume timer'; }
+  else{
+    writingRunning=true; btn.textContent='Pause timer';
+    writingInterval = setInterval(()=>{
+      if(writingTimer>0){ writingTimer--; updateWritingTimerDisplay(); }
+      else{ clearInterval(writingInterval); writingRunning=false; btn.textContent='Time up'; }
+    },1000);
+  }
+}
+function updateWritingTimerDisplay(){
+  const el = document.getElementById('writingTimerNum');
+  el.textContent = fmtTime(writingTimer);
+  el.classList.toggle('urgent', writingTimer<300);
+}
+async function getWritingFeedback(){
+  const essay = document.getElementById('essayInput').value.trim();
+  const btn = document.getElementById('feedbackBtn');
+  const box = document.getElementById('feedbackCard');
+  const content = document.getElementById('feedbackContent');
+  if(essay.split(/\s+/).filter(Boolean).length < 50){
+    box.classList.add('show');
+    content.textContent = "Write at least a few sentences before requesting feedback — aim for the full 250 words for an accurate band estimate.";
+    return;
+  }
+  btn.disabled=true; btn.textContent='Marking…';
+  box.classList.add('show'); content.textContent='Reading your essay…';
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({
+        model:"claude-sonnet-4-6", max_tokens:1000,
+        messages:[{ role:"user", content:`You are a strict, experienced IELTS Writing Task 2 examiner. Real examiners are conservative: they do not round up for effort, they penalize repeated grammar slips even if meaning is clear, and they cap Task Response low if the essay drifts from the exact question, relies on generic/templated arguments, or under-develops ideas. AI graders tend to be too generous — deliberately correct for that bias and score the way a cautious human examiner would, erring toward the lower end when a score is borderline between two bands.
+
+Score this essay against the four official band criteria (Task Response, Coherence & Cohesion, Lexical Resource, Grammatical Range & Accuracy), giving a band 0-9 for each and an overall band (the mean, rounded to the nearest 0.5, not rounded up). Then give 3 specific, actionable improvement notes — name the exact sentence-level issue where possible (a specific grammar error, a missed part of the question, a weak transition) rather than generic advice. Keep the whole response under 220 words, plain text, no markdown headers, use short labeled lines.
+
+Prompt given to candidate: "${writingTopic.text}"
+
+Essay:
+${essay}` }]
+      })
+    });
+    const data = await response.json();
+    const text = data.content.map(b=>b.text||"").join("\n");
+    content.textContent = text || "Couldn't get feedback — try again in a moment.";
+  } catch(err){
+    content.textContent = "Something went wrong reaching the marking service. Try again in a moment.";
+  }
+  btn.disabled=false; btn.textContent='Get band feedback';
+}
+
+/* =========================================================
+   SPEAKING ENGINE
+   ========================================================= */
+let speakingTopic, speakingStage='prep', speakingTimer=180, speakingInterval=null, speakingRunning=false;
+function startSpeaking(i){
+  speakingTopic = SPEAKING_TOPICS[i];
+  speakingStage='prep'; speakingTimer=180; speakingRunning=false; clearInterval(speakingInterval);
+  document.getElementById('speakingTimerBtn').textContent='Start';
+  document.getElementById('speakingPart1').innerHTML = speakingTopic.part1.map(q=>`<li>${q}</li>`).join('');
+  document.getElementById('speakingPart3').innerHTML = speakingTopic.part3.map(q=>`<li>${q}</li>`).join('');
+  document.getElementById('speakingCueCard').innerHTML = `
+    <h5>Part 2 · Cue Card</h5>
+    <h4>${speakingTopic.cue.title}</h4>
+    <p>You should say:</p>
+    <ul>${speakingTopic.cue.points.map(p=>`<li>${p}</li>`).join('')}</ul>`;
+  updateSpeakingStageUI();
+  goView('speaking');
+}
+function updateSpeakingStageUI(){
+  document.getElementById('speakingStageLabel').textContent = speakingStage==='prep' ? 'Preparation time' : (speakingStage==='speak' ? 'Speaking time' : 'Session complete');
+  document.getElementById('speakingTimerNum').textContent = fmtTime(speakingTimer);
+  ['prep','speak','done'].forEach(s=>{
+    const row = document.getElementById('stageRow-'+s);
+    row.classList.remove('active','done');
+    if(s===speakingStage) row.classList.add('active');
+    if((s==='prep' && (speakingStage==='speak'||speakingStage==='done')) || (s==='speak' && speakingStage==='done')) row.classList.add('done');
+  });
+}
+function toggleSpeakingTimer(){
+  const btn = document.getElementById('speakingTimerBtn');
+  if(speakingRunning){ clearInterval(speakingInterval); speakingRunning=false; btn.textContent='Resume'; return; }
+  speakingRunning=true; btn.textContent='Pause';
+  speakingInterval = setInterval(()=>{
+    if(speakingTimer>0){ speakingTimer--; updateSpeakingStageUI(); }
+    else{
+      if(speakingStage==='prep'){ speakingStage='speak'; speakingTimer=660; updateSpeakingStageUI(); }
+      else if(speakingStage==='speak'){ speakingStage='done'; clearInterval(speakingInterval); speakingRunning=false; btn.textContent='Session complete'; updateSpeakingStageUI(); }
+    }
+  },1000);
+}
+
+/* =========================================================
+   UTIL
+   ========================================================= */
+function fmtTime(s){
+  const m = Math.floor(s/60).toString().padStart(2,'0');
+  const sec = (s%60).toString().padStart(2,'0');
+  return m+':'+sec;
+}
+
+/* Stats view (simple placeholder tied to session count) */
+document.getElementById('sideNav').addEventListener('click', ()=>{});
+function renderStats(){
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="topic-card">
+      <span class="topic-tag">Today</span>
+      <h4>${sessionCount} sessions started</h4>
+      <p>Stats reset when you close this tab — persistent tracking isn't wired up yet.</p>
+    </div>`;
+}
+setInterval(renderStats, 1000);
+renderStats();
+</script>
+</body>
+</html>
